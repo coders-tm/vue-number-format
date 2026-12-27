@@ -105,10 +105,10 @@ export function updateValue(el: CustomInputElement, vnode: VNode | null, { emit 
     // check value with in range max and min value
     if (clean) {
       if (Number(max) === max && Number(unmasked) > max) {
-        masked = number.format(max)
+        masked = number.format(reverseFill ? max.toFixed(options.precision) : max)
         unmasked = max.toString()
       } else if (Number(min) === min && Number(unmasked) < min) {
-        masked = number.format(min)
+        masked = number.format(reverseFill ? min.toFixed(options.precision) : min)
         unmasked = min.toString()
       }
     }
@@ -193,13 +193,15 @@ export function keydownHandler(event: KeyboardEvent, el: CustomInputElement) {
   const { options } = el
   const { prefix, suffix, decimal, min, separator } = options as Options
   const { key } = event
-  const regExp = new RegExp(`${prefix}|${suffix}`, 'g')
-  const newValue = el.value.replace(regExp, '')
   const canBeNegative = min === undefined || Number(min) < 0 || Number(min) !== min
   if (key === decimal) {
+    const signLength = el.value.startsWith(MINUS) ? 1 : 0
+    const start = el.value.startsWith(prefix, signLength) ? signLength + prefix.length : 0
+    const end = el.value.endsWith(suffix) ? el.value.length - suffix.length : el.value.length
+    const newValue = el.value.slice(start, end)
     if (newValue.includes(decimal)) {
       event.preventDefault()
-    } else if (!newValue) {
+    } else if (!newValue && !signLength) {
       el.value = '0'
       // trigger input event
       el.dispatchEvent(new Event('input'))

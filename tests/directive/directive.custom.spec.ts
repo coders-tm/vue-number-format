@@ -33,4 +33,21 @@ describe('v-number directive', () => {
     await input.trigger('blur')
     expect(input.element.value).toBe('Rs.1.234,57%')
   })
+
+  it.each([{ prefix: 'Rs.' }, { suffix: 'Rs.' }])('should ignore a decimal in %o when typing', async (options) => {
+    const wrapper = mount({
+      template: `<input v-number="options" type="text" />`,
+      directives: { number: directive },
+      data() {
+        return { options }
+      }
+    })
+    const input = wrapper.find('input')
+    const typeDecimal = () => input.element.dispatchEvent(new KeyboardEvent('keydown', { key: '.', cancelable: true, bubbles: true }))
+
+    await input.setValue('12')
+    expect(typeDecimal()).toBe(true)
+    await input.setValue('12.3')
+    expect(typeDecimal()).toBe(false)
+  })
 })
