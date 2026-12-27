@@ -37,4 +37,24 @@ describe('v-number directive', () => {
     await input.trigger('blur')
     expect(input.element.value).toBe('12.57')
   })
+
+  it('should keep the configured limits at full scale with reverse fill', async () => {
+    const wrapper = mount({
+      template: `<input v-number="options" type="text" />`,
+      directives: { number: directive },
+      data() {
+        return { options: { reverseFill: true, max: 100, min: -12.5 } }
+      }
+    })
+    const input = wrapper.find('input')
+
+    await input.setValue('10100')
+    expect(input.element.value).toBe('101.00')
+    await input.trigger('blur')
+    expect(input.element.value).toBe('100.00')
+
+    await input.setValue('-1300')
+    await input.trigger('blur')
+    expect(input.element.value).toBe('-12.50')
+  })
 })
